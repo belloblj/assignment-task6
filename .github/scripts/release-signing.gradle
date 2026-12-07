@@ -1,0 +1,25 @@
+// Signs release builds with the team's upload key when the CI secrets are set.
+// Without them, Gradle falls back to the debug key from the Expo template
+// (fine for testing; the Play Store needs the upload key).
+def keystorePath = System.getenv('ANDROID_KEYSTORE_PATH')
+
+if (keystorePath && file(keystorePath).exists()) {
+    android {
+        signingConfigs {
+            upload {
+                storeFile file(keystorePath)
+                storePassword System.getenv('ANDROID_KEYSTORE_PASSWORD')
+                keyAlias System.getenv('ANDROID_KEY_ALIAS')
+                keyPassword System.getenv('ANDROID_KEY_PASSWORD')
+            }
+        }
+        buildTypes {
+            release {
+                signingConfig signingConfigs.upload
+            }
+        }
+    }
+    println 'Release signing: upload key from CI secrets'
+} else {
+    println 'Release signing: debug key (no ANDROID_KEYSTORE_BASE64 secret set)'
+}

@@ -20,7 +20,7 @@ export const formatAMPM = (date: Date): string => {
     const hours = dateObj.getHours();
     const minutes = dateObj.getMinutes();
     const ampm = hours >= 12 ? 'pm' : 'am';
-    const newHours = hours % 12 ? hours : 12; // the hour '0' should be '12'
+    const newHours = hours % 12 || 12; // the hour '0' should be '12'
     const newMinutes = minutes < 10 ? '0' + minutes : minutes;
     var strTime = newHours + ':' + newMinutes + ' ' + ampm;
     return strTime;
@@ -43,10 +43,10 @@ export const sanitizeEmail = (email: string): string => {
 
 export const validateEmail = (email: string): boolean => {
     if (!email) return false;
-    const regex = /^\w+([\.-]?\w+)*@\w+([\.-]?\w+)*(\.\w{3})+$/;
-    const sanitizedEmail = email.trim().toLowerCase();
-    const result = sanitizedEmail.match(regex);
-    return !!result?.[0];
+    // Domain endings can be 2+ letters (.it, .ca, .com.br). Each part can only match one way,
+    // so long invalid input can't make the check slow.
+    const regex = /^[\w+-]+(\.[\w+-]+)*@([a-z0-9-]+\.)+[a-z]{2,}$/;
+    return regex.test(sanitizeEmail(email));
 };
 
 export const parseDateFieldFromJSONResponse = (array: [], fieldName: string): any[] => {
